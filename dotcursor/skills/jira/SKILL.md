@@ -2,10 +2,12 @@
 name: jira
 description: >-
   Drafts Jira tickets (summary + description with context and How to test)
-  for MyShop Admin / MSHADM on portail.agir.orange.com. Use when the user
-  asks for a ticket, US, story, bug Jira, rédaction Jira, How to test /
-  qualif, commentaire Jira, or to turn work / a MR into a ticket — not for
-  GitLab MR fetch.
+  for MyShop Admin / MSHADM on portail.agir.orange.com. Use ONLY when the
+  user explicitly asks to write/rédiger a ticket, US, story, bug Jira,
+  How to test / qualif, commentaire Jira à coller, or to turn work / a MR
+  into a ticket. Do NOT use for analysing, triaging, or discussing an
+  existing ticket, nor merely because a MSHADM key, ticket XML, or dump
+  under memoire/ is present. Not for GitLab MR fetch (see skill mr).
 ---
 
 # Jira ticket (rédaction)
