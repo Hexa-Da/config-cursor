@@ -35,40 +35,40 @@ Raw tool output floods the context window. Prefer context-mode (`ctx_*`) tools s
 
 ### Think in Code — MANDATORY
 
-Analyze / count / filter / compare / search / parse / transform data: **write code** via `ctx_execute(language, code)`, `console.log()` only the answer. Do NOT read raw data into context. PROGRAM the analysis, not COMPUTE it. Pure JavaScript — Node.js built-ins only (`fs`, `path`, `child_process`). `try/catch`, handle `null` / `undefined`. One script replaces ten tool calls.
+Analyze / count / filter / compare / search / parse / transform data: **write code** via `ctx_execute(language, code)`, print only the answer. Do NOT read raw data into context. PROGRAM the analysis, not COMPUTE it. Prefer `javascript`/`typescript` (Node built-ins) or `python`/`shell` as fit; `try/catch`, handle `null` / `undefined`. One script replaces ten tool calls. Large file: set `file` (path lands in `CTX_FILE`); set `intent` when stdout may be large.
 
 ### Tool Selection
 
-0. **MEMORY**: `ctx_search(sort: "timeline")` — after resume, check prior context before asking the user.
-1. **GATHER**: `ctx_batch_execute(commands, queries)` — runs all commands, auto-indexes, searches. ONE call replaces many steps.
+0. **MEMORY**: `ctx_search(sort: "timeline")` — after resume, check prior context before asking the user. Optional: `ctx_resume` for a short session state block.
+1. **GATHER**: `ctx_batch(commands, queries)` — runs several shell commands, then answers several queries over their combined output. ONE call replaces many steps.
 2. **FOLLOW-UP**: `ctx_search(queries: ["q1", "q2", ...])` — all follow-up questions, ONE call (default relevance mode).
-3. **PROCESSING**: `ctx_execute(language, code)` | `ctx_execute_file(path, language, code)` — sandbox, only stdout enters context.
-4. **WEB**: `ctx_fetch_and_index(url)` then `ctx_search(queries)` — never dump raw HTML.
-5. **INDEX**: `ctx_index(content, source)` — store in FTS5 for later search.
+3. **PROCESSING**: `ctx_execute(language, code)` — sandbox, only stdout enters context (`file` / `intent` as needed).
+4. **WEB**: `ctx_index(url: "…")` then `ctx_search(queries)` — fetch+Markdown+index; never dump raw HTML.
+5. **INDEX**: `ctx_index` with `path` | `content` | `url` (optional `source` label) — store in FTS5 for later search.
 
 ### Parallel I/O batches
 
-For multi-URL fetches or multi-API calls, **always** include `concurrency: N` (1-8):
+For multi-URL or multi-command gathers, **batch in one turn** (several tool calls in parallel, or one `ctx_batch`):
 
-- `ctx_batch_execute(commands: [3+ network commands], concurrency: 5)` — gh, curl, dig, docker inspect, multi-region cloud queries
-- `ctx_fetch_and_index(requests: [{url, source}, ...], concurrency: 5)` — multi-URL batch fetch
+- `ctx_batch(commands: […], queries: […])` — gh, dig, docker inspect, multi-command facts
+- several `ctx_index(url: "…")` in parallel — multi-URL index, then `ctx_search`
 
-**Use concurrency 4-8** for I/O-bound work (network, API). **Keep concurrency 1** for CPU-bound (npm test, build, lint) or commands sharing state (ports, lock files, same-repo writes).
+Keep serial (one after another) for CPU-bound work (npm test, build, lint) or commands sharing state (ports, lock files, same-repo writes).
 
-GitHub API rate-limit: cap at 4 for `gh` calls.
+GitHub API rate-limit: cap parallel `gh` at ~4.
 
 ### Forbidden Actions
 
-- DO NOT use `shell` for >20 lines of output — use `ctx_execute` or `ctx_batch_execute`.
-- DO NOT use `read` for analysis — use `ctx_execute_file`. `read` IS correct before `edit` / `write` / `patch`.
-- DO NOT use `webfetch` — use `ctx_fetch_and_index`.
-- DO NOT use curl/wget in the shell — use `ctx_fetch_and_index`.
+- DO NOT use `shell` for >20 lines of output — use `ctx_execute` or `ctx_batch`.
+- DO NOT use `read` for analysis of large files — use `ctx_execute` with `file`, or `ctx_index(path)` then `ctx_search`. `read` IS correct before `edit` / `write` / `patch`.
+- DO NOT use `webfetch` — use `ctx_index(url)`.
+- DO NOT use curl/wget in the shell to dump page bodies — use `ctx_index(url)`.
 - `shell` ONLY for git, mkdir, rm, mv, navigation, short commands.
-- DO NOT use `ctx_execute` / `ctx_execute_file` to create or modify files. They are for analysis and computation only.
+- DO NOT use `ctx_execute` to create or modify project files. ctx_execute is for analysis and computation only.
 
 ### File Writing Policy
 
-ALWAYS use native OpenCode file tools (`write`, `edit`, `patch`) to create or modify files. NEVER use `ctx_execute`, `ctx_execute_file`, or `shell` to write file content.
+ALWAYS use native OpenCode file tools (`write`, `edit`, `patch`) to create or modify files. NEVER use `ctx_execute` or `shell` to write file content.
 
 ### Output
 
@@ -95,9 +95,9 @@ Order: `ctx_search` first; if no hit, read `memoire/` (via project `opencode.jso
 | Command | Action |
 |---------|--------|
 | `ctx stats` / `/ctx-stats` | Call `ctx_stats`, display full output verbatim. |
-| `ctx doctor` / `/ctx-doctor` | Call `ctx_doctor`, run returned shell command, display as checklist. |
-| `ctx upgrade` / `/ctx-upgrade` | Call `ctx_upgrade`, run returned shell command, display as checklist. |
-| `ctx purge` | Call `ctx_purge` with `confirm: true`. Warn: irreversible. |
+| `ctx doctor` / `/ctx-doctor` | Call `ctx_doctor`, show report / run suggested fixes. |
+| `ctx upgrade` / `/ctx-upgrade` | Call `ctx_upgrade` only when the user asks to update context-mode. |
+| `ctx purge` | Call `ctx_purge` with `project: true` (or `session` / `source`). Warn: irreversible. |
 
 After /clear or /compact: knowledge base and session stats preserved. Use `ctx purge` to start fresh.
 
