@@ -2,6 +2,7 @@
 """Write init-project rule canons into ~/Documents harness projects.
 
 Always syncs (no dry-run). Exit 1 if any file is still not IDENTIQUE after write.
+Invoked by scripts/install.sh; can also run standalone.
 """
 from __future__ import annotations
 
@@ -22,18 +23,18 @@ CANON_KEYS = (
 )
 
 
-def _skill_dir() -> Path:
-    return Path(__file__).resolve().parents[1]
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
 
 
 def _reference_path() -> Path:
-    sibling = _skill_dir().parent / "init-project" / "reference.md"
-    if sibling.is_file():
-        return sibling
+    primary = _repo_root() / "dotcursor" / "skills" / "init-project" / "reference.md"
+    if primary.is_file():
+        return primary
     fallback = CONFIG / "dotcursor" / "skills" / "init-project" / "reference.md"
     if fallback.is_file():
         return fallback
-    raise SystemExit(f"reference.md introuvable (essayé {sibling} et {fallback})")
+    raise SystemExit(f"reference.md introuvable (essayé {primary} et {fallback})")
 
 
 def extract_canons(reference: Path) -> dict[str, str]:
