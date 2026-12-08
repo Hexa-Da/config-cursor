@@ -14,6 +14,9 @@ disable-model-invocation: true
 qui ont déjà le harness agent. Source unique : `init-project/reference.md`
 (§ Copie `bootstrap.mdc` / `context-mode.mdc` / `ponytail.mdc`).
 
+Aussi lancé automatiquement par `./scripts/install.sh` (après sync des skills).
+Ce skill = sync **à la demande** sans réinstaller toute la config Cursor.
+
 ## Périmètre
 
 | Inclus | Exclus |
@@ -50,4 +53,4 @@ hors des trois `.mdc` listés.
 ## Règles
 
 - Ne pas dupliquer les canons ici : toujours lire `init-project/reference.md`.
-- Si `reference.md` change, relancer ce skill ; ne pas patcher les projets à la main.
+- Après changement de `reference.md` : `install.sh` **ou** ce skill ; pas de patch manuel.

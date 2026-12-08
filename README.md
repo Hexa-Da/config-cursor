@@ -4,6 +4,7 @@ Depuis la racine du repo (`~/Documents/config-cursor`) :
 
 ```bash
 # Repo → machine (hooks, skills, settings, keybindings, cursor-storage)
+# + canons .mdc → projets harness ~/Documents (sync-rules)
 # + miroir OpenCode (délègue à install-opencode.sh)
 ./scripts/install.sh
 

@@ -62,6 +62,9 @@ sync_dot_dir skills
 sync_dot_dir commands
 sync_dot_dir agents
 
+# Canons .mdc → projets harness ~/Documents/* (bootstrap / context-mode / ponytail)
+python3 "$DOT_SRC/skills/sync-rules/scripts/sync.py"
+
 # OpenCode only (AGENTS.md + skills) — source unique
 "$SCRIPT_DIR/install-opencode.sh"
 
