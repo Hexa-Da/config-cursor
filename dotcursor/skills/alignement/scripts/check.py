@@ -50,11 +50,23 @@ def _load_libs() -> tuple:
     if str(LIB) not in sys.path:
         sys.path.insert(0, str(LIB))
     from cursor_storage import export_storage  # type: ignore  # noqa: PLC0415
+    from sync_cursor_mdc import (  # type: ignore  # noqa: PLC0415
+        DOCUMENTS,
+        extract_canons,
+        harness_projects,
+        is_identical,
+        reference_path,
+    )
     from sync_opencode_skills import cursor_skill_md_to_opencode  # type: ignore  # noqa: PLC0415
 
     return (
         export_storage,
         cursor_skill_md_to_opencode,
+        DOCUMENTS,
+        reference_path,
+        extract_canons,
+        harness_projects,
+        is_identical,
     )
 
 
@@ -340,6 +352,47 @@ def _channel_skills(rep: Report, label: str, dst: Path, transform, hint: str) ->
         rep.ok(name)
 
 
+def _harness_mdc(
+    rep: Report,
+    documents: Path,
+    reference_path,
+    extract_canons,
+    harness_projects,
+    is_identical,
+) -> None:
+    """Canon init-project/reference.md ↔ ~/Documents harness .cursor/rules/*.mdc."""
+    hint = " → install.sh (ou python3 scripts/lib/sync_cursor_mdc.py)"
+    try:
+        reference = reference_path()
+        canons = extract_canons(reference)
+        projects = harness_projects(documents)
+    except SystemExit as exc:
+        rep.skip("harness .mdc", str(exc))
+        return
+
+    if not projects:
+        rep.skip("harness .mdc", f"aucun projet harness sous {documents}")
+        return
+
+    notes: list[str] = []
+    for project in projects:
+        rules = project / ".cursor" / "rules"
+        for filename, canon in canons.items():
+            path = rules / filename
+            if not path.is_file():
+                notes.append(f"{project.name}/{filename}: absent")
+            elif not is_identical(path, canon):
+                notes.append(f"{project.name}/{filename}: diverge")
+
+    if notes:
+        detail = "; ".join(notes[:8])
+        if len(notes) > 8:
+            detail += f" … (+{len(notes) - 8})"
+        rep.drift("harness .mdc", detail + hint)
+    else:
+        rep.ok("harness .mdc", f"{len(projects)} projets × {len(canons)} fichiers")
+
+
 def _extensions(rep: Report) -> None:
     ext_json = CURSOR / "extensions" / "extensions.json"
     listing = CONFIG / "extensions.txt"
@@ -393,7 +446,15 @@ def main() -> int:
         print(f"✗ repo introuvable: {CONFIG}", file=sys.stderr)
         return 2
 
-    export_storage, cursor_skill_md_to_opencode = _load_libs()
+    (
+        export_storage,
+        cursor_skill_md_to_opencode,
+        documents,
+        ref_path,
+        extract_canons,
+        harness_projects,
+        is_identical,
+    ) = _load_libs()
     rep = Report()
     _git(rep)
     _hooks(rep)
@@ -409,6 +470,7 @@ def main() -> int:
         rep, "OpenCode", OPENCODE / "skills", cursor_skill_md_to_opencode, "install-opencode.sh"
     )
     _opencode_hooks(rep)
+    _harness_mdc(rep, documents, ref_path, extract_canons, harness_projects, is_identical)
     _extensions(rep)
     if _cursor_running():
         rep.info("Cursor", "ouvert — install.sh skipperait cursor-storage")

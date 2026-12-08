@@ -2,9 +2,10 @@
 name: alignement
 description: >-
   Checks config-cursor repo vs this machine (hooks, skills, settings,
-  mcp.json, cursor-storage, OpenCode). Use when the user asks
-  to verify alignment, alignement, repo vs machine, or whether install.sh /
-  install-opencode.sh / export.sh is needed.
+  mcp.json, cursor-storage, OpenCode) and harness .mdc canons under
+  ~/Documents. Use when the user asks to verify alignment, alignement,
+  repo vs machine, or whether install.sh / install-opencode.sh / export.sh
+  is needed.
 disable-model-invocation: true
 ---
 
@@ -42,6 +43,7 @@ Exit 0 = pas de `DRIFT`. Exit 1 = écart inattendu.
 - OpenCode garde-fou : un seul plugin V2 `dotopencode/plugins/garde-fou.js` → `~/.config/opencode/plugins/` via `install-opencode.sh` (indépendant de Cursor).
 - Les user rules viennent de `dot<harness>/AGENTS.md` : OpenCode → `~/.config/opencode/AGENTS.md`. La variante Cursor n'est pas scriptable (Settings → Rules), donc non vérifiée.
 - `mcp.json` : byte-identique `dotcursor/mcp.json` ↔ `~/.cursor/mcp.json` (canon = repo).
+- **Harness `.mdc`** : `init-project/reference.md` ↔ `~/Documents/*/.cursor/rules/{bootstrap,context-mode,ponytail}.mdc` (lecture seule ; sync → `install.sh` / `scripts/lib/sync_cursor_mdc.py`).
 - `extensions.txt` n'est **pas** une source de vérité (`install.sh` ne les installe pas).
 - `__pycache__` / `.gitkeep` ignorés.
 - Cursor ouvert → ne pas conclure qu'il faut `install.sh` pour `cursor-storage` (overwrite au quit).

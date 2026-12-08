@@ -27,7 +27,7 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _reference_path() -> Path:
+def reference_path() -> Path:
     primary = _repo_root() / "dotcursor" / "skills" / "init-project" / "reference.md"
     if primary.is_file():
         return primary
@@ -84,7 +84,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    reference = _reference_path()
+    reference = reference_path()
     canons = extract_canons(reference)
     projects = harness_projects(args.documents)
 
