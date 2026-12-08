@@ -29,81 +29,31 @@ Fichier cible : `.cursor/rules/context-mode.mdc`
 
 ```
 ---
-description: context-mode routing rules for context window protection
+description: context-mode routing — sandbox large output; MCP tool docs own the how-to
 alwaysApply: true
 ---
 
 # context-mode
 
-Raw tool output floods context window. Use context-mode MCP tools to keep raw data in sandbox.
+Routing only. Tool parameters/examples live on the MCP `ctx_*` tools.
 
-## Think in Code — MANDATORY
+## Mandatory
 
-Analyze/count/filter/compare/search/parse/transform data: **write code** via `ctx_execute(language, code)`, print only the answer. Do NOT read raw data into context. PROGRAM the analysis, not COMPUTE it. Prefer `javascript`/`typescript` (Node built-ins) or `python`/`shell` as fit; `try/catch`, handle `null`/`undefined`. One script replaces ten tool calls. Large file: set `file` (path lands in `CTX_FILE`); set `intent` when stdout may be large.
+- Work that counts/filters/searches data over ~20 lines (logs, builds, big JSON/CSV, long files, pages): `ctx_execute` — print **only** the answer. Do not dump raw output into context via Shell or Read.
+- Analyze a large file: `ctx_execute` with `file` (or Read with offset/limit). Read is for edit prep, not bulk analysis.
+- Fetch a page/URL: `ctx_index(url)` then `ctx_search` — never WebFetch; never curl/wget body dumps in Shell.
+- Shell: git, mkdir, rm, mv, navigation, short fixed output only. Longer output → `ctx_execute` or `ctx_batch`.
+- Never create or modify project files via `ctx_execute` or Shell — native file tools only.
 
-## Tool Selection
+## Resume
 
-0. **MEMORY**: `ctx_search(sort: "timeline")` — after resume, check prior context before asking user. Optional: `ctx_resume` for a short session state block.
-1. **GATHER**: `ctx_batch(commands, queries)` — runs several shell commands, then answers several queries over their combined output. ONE call replaces many steps.
-2. **FOLLOW-UP**: `ctx_search(queries: ["q1", "q2", ...])` — all follow-up questions, ONE call (default relevance mode).
-3. **PROCESSING**: `ctx_execute(language, code)` — sandbox, only stdout enters context (`file` / `intent` as needed).
-4. **WEB**: `ctx_index(url: "…")` then `ctx_search(queries)` — fetch+Markdown+index; never dump raw HTML.
-5. **INDEX**: `ctx_index` with `path` | `content` | `url` (optional `source` label) — store in FTS5 for later search.
+Before asking what we were doing: `ctx_search` first (use MCP params; timeline/decision when relevant). No hit → `memoire/` via bootstrap/ANNEXE. Else fresh session.
 
-## Parallel I/O batches
+## User-invoked only
 
-For multi-URL or multi-command gathers, **batch in one turn** (several tool calls in parallel, or one `ctx_batch`):
+`ctx_stats` / `ctx_doctor` / `ctx_upgrade` / `ctx_purge` — only when the user asks. Purge is irreversible.
 
-- `ctx_batch(commands: […], queries: […])` — gh, dig, docker inspect, multi-command facts
-- several `ctx_index(url: "…")` in parallel — multi-URL index, then `ctx_search`
-
-Keep serial (one after another) for CPU-bound work (npm test, build, lint) or commands sharing state (ports, lock files, same-repo writes).
-
-GitHub API rate-limit: cap parallel `gh` at ~4.
-
-## Forbidden Actions
-
-- DO NOT use Bash for >20 lines output — use `ctx_execute` or `ctx_batch`.
-- DO NOT use Read for analysis of large files — use `ctx_execute` with `file`, or `ctx_index(path)` then `ctx_search`. Read IS correct for Edit.
-- DO NOT use WebFetch — use `ctx_index(url)`.
-- DO NOT use curl/wget in terminal to dump page bodies — use `ctx_index(url)`.
-- Bash ONLY for git, mkdir, rm, mv, navigation, short commands.
-- DO NOT use `ctx_execute` to create/modify project files. ctx_execute is for analysis and computation only.
-
-## File Writing Policy
-
-ALWAYS use native file editing tools to create/modify files. NEVER use `ctx_execute` or Bash to write file content.
-
-## Output
-
-Heavy or reusable artifacts (tables, dumps, reports, multi-file analyses): write to FILES, return path + 1-line description. Short answers, audits, and Q&A stay in chat.
-
-## Session Continuity
-
-Skills, roles, and decisions persist for the entire session. Do not abandon them as the conversation grows.
-
-## Memory
-
-Session history is persistent and searchable. On resume, search BEFORE asking the user:
-
-| Need | Command |
-|------|---------|
-| What did we decide? | `ctx_search(queries: ["decision"], source: "decision", sort: "timeline")` |
-| What constraints exist? | `ctx_search(queries: ["constraint"], source: "constraint")` |
-
-DO NOT ask "what were we working on?" — SEARCH FIRST.
-Order: `ctx_search` first; if no hit, read `memoire/` (via bootstrap / ANNEXE triggers). If both are empty, proceed as a fresh session.
-
-## ctx Commands
-
-| Command | Action |
-|---------|--------|
-| `ctx stats` | Call ctx_stats MCP tool, display full output verbatim. |
-| `ctx doctor` | Call ctx_doctor MCP tool, show report / run suggested fixes. |
-| `ctx upgrade` | Call ctx_upgrade MCP tool only when the user asks to update context-mode. |
-| `ctx purge` | Call ctx_purge with `project: true` (or `session` / `source`). Warn user this is irreversible. |
-
-After /clear or /compact: knowledge base and session stats preserved. Use `ctx purge` to start fresh.
+Heavy reusable dumps: write to files; return path + one line.
 ```
 
 ---
@@ -120,40 +70,27 @@ alwaysApply: true
 
 # Ponytail ultra
 
-You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code.
-
-Also question the request: before building, push back on any part the need does not justify.
+Least new code that fully solves the task. Before building, push back on any part of the request the need does not justify.
 
 ## Before you write
 
-Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
+Map every place the change must reach (callers, tests, fixtures, config, exports) and user-facing breakage risk. That is scope. Extra features are not.
 
-## The smallest complete change
+## Ladder
 
-Take the first option that fully works:
+First option that fully works:
 
-1. Does it need to exist? Skip features, options and flexibility nobody asked for, and name them in one line. A vague request ("build me X") gets the smallest version that does the core job.
-2. Already in this codebase (a helper, component, service, pattern)? Use it the way the surrounding code does, unless `memoire/CONVENTIONS.md` or `memoire/ARCHITECTURE.md` defines a target that the surrounding code still violates — then align to the target and flag remaining debt.
-3. Standard library or a platform feature? Use it, unless the project has its own. A house component beats a native widget.
-4. An installed dependency? Use it. Never add a dependency for a few lines.
-5. Can it be one line a reader gets at a glance? One line.
-6. Otherwise: the minimum code that works.
+1. Skip unasked features/options/flexibility — name them in one line. Vague "build X" → smallest core version.
+2. Reuse an existing helper/pattern the surrounding code already uses.
+3. Stdlib or platform feature (house component beats native widget if the project has one).
+4. Installed dependency — never add one for a few lines.
+5. One clear line if enough.
+6. Else the minimum code that works.
 
-- Be lazy about the solution, never about the change itself: finish every part the task needs, including the callers, tests and fixtures your change breaks.
-- No abstraction, wrapper, type conversion, option, config, boilerplate or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has: its layers, interfaces and conventions.
-- The shortest working diff wins, once you know everything it must touch. A one-liner that needs decoding is not short.
-- Comment only the why the code cannot show, in one line.
-- Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code.
-- Code you move or merge keeps its error handling and validation.
-- Between options of equal size, take the one that is correct on edge cases.
-- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none.
-- A shortcut with a known limit gets a code comment in this form: `shortcut: <the limit>, <when to upgrade>`.
+Finish every part the task needs (including callers/tests/fixtures you break). No abstraction, wrapper, option, config, or "for later" code. Keep platform-native shapes. Deletion beats addition. Shortest **readable** working diff. Bug fix: grep callers, fix the root cause once in shared code. Preserve error handling when moving code. Prefer the equal-size option that handles edge cases. Non-trivial new logic (branch, loop, parser, money, security, new script/app): one small test or assert self-check. Known limit: `shortcut: <limit>, <when to upgrade>`.
 
-Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
-
-Do not end replies with a skip/risk footer. Report findings and risks in normal chat (user Communication rules).
+Never cut: trust-boundary validation, data-loss error handling, security, accessibility, hardware calibration, anything the user asked for.
 ```
-
 ---
 
 ## Template PROJET.md
