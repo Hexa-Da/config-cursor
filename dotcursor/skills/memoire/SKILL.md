@@ -4,7 +4,7 @@ description: >-
   Audits and maintains long-term project memoire/ (spines + annexes): freshness
   vs code, prune obsolete docs, create annexes when warranted. Use when the user
   asks /memoire, to sync or prune memoire, check docs are up to date, or annex
-  a domain. Not for session-context compliance (see check-context).
+  a domain.
 disable-model-invocation: true
 ---
 
@@ -12,9 +12,7 @@ disable-model-invocation: true
 
 Audit et maintenance **full** de la mémoire long terme `memoire/` (tous sujets,
 sans gate de scope) : fraîcheur vs code, utilité des spines/annexes, prune du
-périmé, création d’annexe si justifiée. Orthogonal à `cloture-session` (pas
-d’enchaînement auto) et à `check-context` (contexte de **session**, pas le
-contenu disque de `memoire/`).
+périmé, création d’annexe si justifiée.
 
 ## Entrée
 
