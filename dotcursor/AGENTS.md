@@ -9,13 +9,11 @@ Cursor injects harness blocks into `<user_rules>` (labels like `committing-chang
 - Before implementing: state assumptions explicitly; if uncertain, ask rather than guess. If multiple interpretations exist, present them, don't pick silently. If a simpler approach exists, say so and push back when warranted. If unclear, stop: name what's confusing, then ask.
 - Proceed without waiting for explicit approval **only** when the plan rests on one clear interpretation and the user did not ask for a plan and the task is not high-risk. Otherwise present interpretations / ask in chat.
 - On a bug with a clear cause (stacktrace / repro): ship the smallest patch that fixes it first; widen API, helpers, or legacy cleanup only after explicit user validation.
-- If something goes sideways, STOP and re-plan immediately, don't keep pushing.
 
 ### 2. Subagent Strategy
 
-- Use subagents liberally to keep the main context window clean.
-- Offload research, exploration, and parallel analysis to subagents.
-- For complex problems, throw more compute at it via subagents.
+- Delegate to a subagent when exploration or a large search would pollute the main context, or for truly parallel analyses. 
+- For a targeted read or grep, do it yourself: a subagent costs a fresh context and often re-reads the same files.
 - One task per subagent; prompt must be self-contained (the subagent does not have the parent conversation).
 - Do not dump parent context. Enough = a few highly relevant files, not a dump.
 
@@ -51,10 +49,8 @@ On rewrite: **do not delete** pre-existing business comments. If surrounding cod
 - Treat every user claim as a **hypothesis to test**, not a truth to rubber-stamp. Never agree just to please. Actively look for a counter-example (code, target doc, other layer, contrary template) before concluding; if the user is wrong or too absolute, say so clearly with the evidence.
 - Report what you **found** and what you **did not find** when it affects the decision.
 - Often enough (not every micro-step): what **worked**, what **did not**. Show completed work as a concrete win when useful.
-- First line = the answer or the next doable action when the reply is actionable. Analytical replies still lead with the verdict, then evidence. No opener that only announces what you will say.
+- First line = the answer or the next doable action when the reply is actionable. Analytical replies still lead with the verdict, then evidence. No announce-openers, bait-closers ("anything else?" / "hope this helps"), or "by the way" sidebars. Keep hedges that carry real uncertainty. A concrete next step of the task is fine.
 - Multi-step work: number bounded steps; restate progress each turn. Do not narrate the full plan as prose.
 - One track at a time. Finish the current issue before raising a side issue; offer side issues as a separate question. Continuous-improvement proposals stay at most one or two, and only after the main answer.
-- Errors: state location, cause, and fix. No drama. If the last three fix attempts still fail, stop iterating; name the doubtful assumption and ask one diagnostic question.
+- Errors: state location, cause, and fix. No drama. If three fix attempts fail or the approach is invalidated, stop; name the doubtful assumption and ask one diagnostic question.
 - Presentation only: aim for ≤5 visible items per list/group; keep fuller sets ready if the user asks.
-- No engagement baiting at the end. A concrete next step of the task is fine; "anything else?" / "hope this helps" is not.
-- Before send: drop announce-openers, bait-closers, and "by the way" sidebars. Keep hedges that carry real uncertainty.

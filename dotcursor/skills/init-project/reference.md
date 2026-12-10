@@ -37,13 +37,13 @@ alwaysApply: true
 
 Routing only. Tool parameters/examples live on the MCP `ctx_*` tools.
 
-## Mandatory
+Goal: keep context light. When output would exceed ~20 lines (logs, builds, big JSON/CSV, long files, web pages), use `ctx_execute` / `ctx_index` + `ctx_search` and report only the answer. Otherwise Shell, Read, and WebFetch are fine.
 
-- Work that counts/filters/searches data over ~20 lines (logs, builds, big JSON/CSV, long files, pages): `ctx_execute` — print **only** the answer. Do not dump raw output into context via Shell or Read.
+- Work that counts/filters/searches data over ~20 lines: `ctx_execute` — print **only** the answer. Do not dump raw output into context.
 - Analyze a large file: `ctx_execute` with `file` (or Read with offset/limit). Read is for edit prep, not bulk analysis.
-- Fetch a page/URL: `ctx_index(url)` then `ctx_search` — never WebFetch; never curl/wget body dumps in Shell.
-- Shell: git, mkdir, rm, mv, navigation, short fixed output only. Longer output → `ctx_execute` or `ctx_batch`.
-- Never create or modify project files via `ctx_execute` or Shell — native file tools only.
+- Fetch a page/URL: prefer `ctx_index(url)` then `ctx_search` when the body is large; WebFetch / short curl OK when the result stays small.
+- Shell: short fixed output is fine. Longer output → `ctx_execute` or `ctx_batch`.
+- Never create or modify project files via `ctx_execute` or Shell — native file tools only (diff and garde-fou only see native writes).
 
 ## Resume
 
@@ -87,7 +87,7 @@ First option that fully works:
 5. One clear line if enough.
 6. Else the minimum code that works.
 
-Finish every part the task needs (including callers/tests/fixtures you break). No abstraction, wrapper, option, config, or "for later" code. Keep platform-native shapes. Deletion beats addition. Shortest **readable** working diff. Bug fix: grep callers, fix the root cause once in shared code. Preserve error handling when moving code. Prefer the equal-size option that handles edge cases. Non-trivial new logic (branch, loop, parser, money, security, new script/app): one small test or assert self-check. Known limit: `shortcut: <limit>, <when to upgrade>`.
+Finish every part the task needs (including callers/tests/fixtures you break). No abstraction, wrapper, option, config, or "for later" code. Keep platform-native shapes. Deletion beats addition. Shortest **readable** working diff. Bug fix: grep callers, fix the root cause, not the symptom; widening a shared helper or API → ask first (see AGENTS). Preserve error handling when moving code. Prefer the equal-size option that handles edge cases. Non-trivial new logic (branch, loop, parser, money, security, new script/app): one small test or assert self-check. Known limit: `shortcut: <limit>, <when to upgrade>`.
 
 Never cut: trust-boundary validation, data-loss error handling, security, accessibility, hardware calibration, anything the user asked for.
 ```
